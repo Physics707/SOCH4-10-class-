@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>СОЧ Физика — 10 класс | 4 четверть</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Share+Tech+Mono&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cyan: #00e5ff;
+    --cyan-dim: rgba(0,229,255,0.15);
+    --cyan-glow: 0 0 20px rgba(0,229,255,0.6), 0 0 40px rgba(0,229,255,0.3);
+    --yellow: #ffea00;
+    --red: #ff1744;
+    --bg: #050a0f;
+    --bg2: #0a1520;
+    --bg3: #0d1d2e;
+    --border: rgba(0,229,255,0.2);
+    --text: #c8e6f0;
+    --text-dim: #5a8099;
+    --panel: rgba(10,21,32,0.95);
+    --radius: 12px;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-head: 'Orbitron', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BG ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,100,150,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── WRAPPER ── */
+  #app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 780px;
+    animation: fadeUp 0.4s ease;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(18px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 40px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(0,229,255,0.08);
+  }
+
+  /* ── LOGO / HEADING ── */
+  .logo-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    border: 2px solid var(--cyan);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: var(--cyan-glow);
+    flex-shrink: 0;
+  }
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(16px, 3vw, 22px);
+    color: var(--cyan);
+    text-shadow: var(--cyan-glow);
+    letter-spacing: 0.08em;
+  }
+  .sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+
+  /* ── FORM ── */
+  .field { margin-bottom: 20px; }
+  label {
+    display: block;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  input[type="text"], select {
+    width: 100%;
+    background: rgba(0,229,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    caret-color: var(--cyan);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="text"]:focus, select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.12), var(--cyan-glow);
+  }
+  select option { background: #0d1d2e; color: var(--text); }
+
+  .radio-group { display: flex; gap: 12px; flex-wrap: wrap; }
+  .radio-btn {
+    flex: 1; min-width: 100px;
+    background: rgba(0,229,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    text-align: center;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .radio-btn.selected {
+    background: var(--cyan-dim);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: var(--cyan-glow);
+  }
+
+  /* ── DISCLAIMER ── */
+  .disclaimer-box {
+    background: rgba(255,23,68,0.06);
+    border: 1px solid rgba(255,23,68,0.25);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 24px 0;
+    font-size: 13px;
+    color: #d0aab0;
+    line-height: 1.7;
+  }
+  .disclaimer-box h3 {
+    color: #ff6b80;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+  .disclaimer-box ul { padding-left: 18px; margin-top: 8px; }
+  .disclaimer-box li { margin-bottom: 5px; }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    cursor: pointer;
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 20px; height: 20px;
+    accent-color: var(--cyan);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .checkbox-row span { font-size: 13px; color: var(--text-dim); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: block;
+    width: 100%;
+    margin-top: 28px;
+    padding: 15px 24px;
+    background: transparent;
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    color: var(--cyan);
+    font-family: var(--font-head);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 0 20px rgba(0,229,255,0.1);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--cyan-dim);
+    box-shadow: var(--cyan-glow);
+  }
+  .btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    border-color: var(--text-dim);
+    color: var(--text-dim);
+    box-shadow: none;
+  }
+  .btn.active-glow {
+    background: var(--cyan-dim);
+    box-shadow: var(--cyan-glow);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100%{ box-shadow: var(--cyan-glow); }
+    50%{ box-shadow: 0 0 30px rgba(0,229,255,0.9), 0 0 60px rgba(0,229,255,0.4); }
+  }
+
+  /* ── QUIZ HEADER ── */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .q-counter {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .q-counter span { color: var(--cyan); font-size: 18px; }
+
+  .timer-block { text-align: right; }
+  .timer-display {
+    font-family: var(--font-head);
+    font-size: clamp(22px, 5vw, 32px);
+    color: var(--cyan);
+    text-shadow: var(--cyan-glow);
+    transition: color 0.3s;
+    min-width: 70px;
+    display: inline-block;
+  }
+  .timer-display.warn { color: var(--yellow); text-shadow: 0 0 20px rgba(255,234,0,0.6); }
+  .timer-display.danger { color: var(--red); text-shadow: 0 0 20px rgba(255,23,68,0.7); animation: blink 0.5s infinite; }
+  @keyframes blink { 50% { opacity: 0.5; } }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s linear, background-color 0.5s;
+    background: var(--cyan);
+  }
+  .progress-bar-fill.warn { background: var(--yellow); }
+  .progress-bar-fill.danger { background: var(--red); }
+
+  /* ── QUESTION ── */
+  .section-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .question-text {
+    font-size: clamp(15px, 2.5vw, 17px);
+    color: #e0f4ff;
+    line-height: 1.75;
+    margin-bottom: 24px;
+  }
+  .question-text .formula {
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    font-size: 0.95em;
+  }
+
+  /* ── CHOICES ── */
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice {
+    background: rgba(0,229,255,0.03);
+    border: 1px solid rgba(0,229,255,0.12);
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.5;
+  }
+  .choice:hover { border-color: rgba(0,229,255,0.3); background: rgba(0,229,255,0.06); }
+  .choice.selected {
+    border-color: var(--cyan);
+    background: var(--cyan-dim);
+    color: var(--cyan);
+    box-shadow: 0 0 16px rgba(0,229,255,0.25);
+  }
+  .choice-letter {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    min-width: 20px;
+    padding-top: 1px;
+    flex-shrink: 0;
+  }
+  .choice.selected .choice-letter { color: var(--cyan); }
+
+  /* ── TEXT INPUT ── */
+  .input-answer {
+    width: 100%;
+    background: rgba(0,229,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    padding: 16px 20px;
+    outline: none;
+    caret-color: var(--cyan);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    text-align: center;
+  }
+  .input-answer:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.12), var(--cyan-glow);
+  }
+  .input-hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  /* ── TEXTAREA ── */
+  textarea.input-answer {
+    min-height: 140px;
+    resize: vertical;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── NEXT BTN ── */
+  #btn-next {
+    margin-top: 24px;
+  }
+
+  /* ── OVERALL PROGRESS ── */
+  .overall-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .overall-dots {
+    display: flex; gap: 4px; flex-wrap: wrap;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    transition: background 0.3s;
+  }
+  .dot.answered { background: var(--cyan); box-shadow: 0 0 6px rgba(0,229,255,0.5); }
+  .dot.current { background: var(--yellow); box-shadow: 0 0 6px rgba(255,234,0,0.6); animation: pulse 1s infinite; }
+
+  /* ── RESULT ── */
+  .result-header { text-align: center; margin-bottom: 32px; }
+  .result-score {
+    font-family: var(--font-head);
+    font-size: clamp(48px, 12vw, 80px);
+    color: var(--cyan);
+    text-shadow: var(--cyan-glow);
+    line-height: 1;
+  }
+  .result-score sub { font-size: 0.4em; color: var(--text-dim); }
+  .result-grade {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    margin-top: 8px;
+    color: var(--text-dim);
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .result-card {
+    background: rgba(0,229,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .result-card .rc-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .result-card .rc-val {
+    font-family: var(--font-head);
+    font-size: 18px;
+    color: var(--cyan);
+  }
+  .send-status {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-align: center;
+    margin-top: 16px;
+    color: var(--text-dim);
+    min-height: 20px;
+  }
+  .send-status.ok { color: #00e676; }
+  .send-status.err { color: var(--red); }
+
+  /* ── ANTICHEATING OVERLAY ── */
+  #cheat-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,10,15,0.97);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+  }
+  #cheat-overlay.show { display: flex; }
+  .cheat-icon { font-size: 72px; margin-bottom: 20px; }
+  .cheat-title {
+    font-family: var(--font-head);
+    font-size: clamp(20px, 5vw, 28px);
+    color: var(--red);
+    text-shadow: 0 0 20px rgba(255,23,68,0.7);
+    margin-bottom: 12px;
+  }
+  .cheat-msg { font-family: var(--font-mono); font-size: 14px; color: #c0a0a0; max-width: 500px; line-height: 1.7; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 600px) {
+    .panel { padding: 24px 18px; }
+    .result-grid { grid-template-columns: 1fr; }
+    .quiz-header { flex-direction: column; align-items: flex-start; }
+    .timer-block { align-self: flex-end; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ SCREEN: REGISTER ═══ -->
+  <div class="screen active" id="screen-register">
+    <div class="panel">
+      <div class="logo-line">
+        <div class="logo-icon">⚛</div>
+        <div>
+          <h1>СОЧ · Физика · 10 класс</h1>
+          <div class="sub">4 четверть </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Фамилия и Имя</label>
+        <input type="text" id="inp-name" placeholder=" " autocomplete="off"/>
+      </div>
+
+      <div class="field">
+        <label>Класс</label>
+        <select id="inp-class">
+          <option value="">— выберите класс —</option>
+          <option value="10 Б">10 Б</option>
+          <option value="10 Г">10 Г</option>
+          <option value="10 Д">10 Д</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Вариант</label>
+        <div class="radio-group">
+          <div class="radio-btn" data-v="1" onclick="pickVariant(this)">Вариант 1</div>
+          <div class="radio-btn" data-v="2" onclick="pickVariant(this)">Вариант 2</div>
+        </div>
+      </div>
+
+      <button class="btn" id="btn-to-disclaimer" disabled onclick="goDisclaimer()">
+        Продолжить →
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: DISCLAIMER ═══ -->
+  <div class="screen" id="screen-disclaimer">
+    <div class="panel">
+      <div class="logo-line">
+        <div class="logo-icon">⚠</div>
+        <div>
+          <h1>Условия тестирования</h1>
+          <div class="sub">Прочитайте перед началом</div>
+        </div>
+      </div>
+
+      <div class="disclaimer-box">
+        <h3>⚠ ВАЖНО — АНТИШПАРГАЛКА</h3>
+        <ul>
+          <li>Тест содержит <strong>30 вопросов</strong>: 10 теоретических, 15 расчётных, 3 «объясните», 2 графических.</li>
+          <li>На каждый вопрос отводится <strong>90 секунд</strong>. По истечении времени — автоматический переход.</li>
+          <li>Кнопки «Назад» нет. Ответ изменить невозможно.</li>
+          <li><strong>При сворачивании окна или переключении вкладки — тест немедленно завершается</strong> с нулевым результатом.</li>
+          <li>Пользоваться вторым телефоном <strong>запрещено</strong>.</li>
+          <li>Результаты автоматически отправляются учителю.</li>
+        </ul>
+      </div>
+
+      <label class="checkbox-row" id="agree-row">
+        <input type="checkbox" id="chk-agree" onchange="checkAgree()"/>
+        <span>Я ознакомлен(а) с условиями и принимаю правила тестирования</span>
+      </label>
+
+      <button class="btn" id="btn-start" disabled onclick="startQuiz()">
+        Начать тест
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: QUIZ ═══ -->
+  <div class="screen" id="screen-quiz">
+    <div class="panel">
+
+      <div class="quiz-header">
+        <div class="q-counter">
+          Вопрос <span id="q-num">1</span> / 30
+        </div>
+        <div class="timer-block">
+          <div class="timer-display" id="timer-display">1:30</div>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="timer-bar" style="width:100%"></div>
+      </div>
+
+      <div class="overall-progress">
+        <div class="overall-dots" id="overall-dots"></div>
+      </div>
+
+      <div class="section-badge" id="q-badge">Теоретический</div>
+      <div class="question-text" id="q-text"></div>
+      <div id="q-body"></div>
+
+      <button class="btn" id="btn-next" disabled onclick="nextQuestion()">
+        Следующий вопрос →
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: RESULT ═══ -->
+  <div class="screen" id="screen-result">
+    <div class="panel">
+      <div class="result-header">
+        <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:.15em;color:var(--text-dim);margin-bottom:12px;">РЕЗУЛЬТАТ ТЕСТИРОВАНИЯ</div>
+        <div class="result-score" id="res-score">0<sub>/30</sub></div>
+        <div class="result-grade" id="res-grade"></div>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-card"><div class="rc-label">Ученик</div><div class="rc-val" id="res-name" style="font-size:14px">—</div></div>
+        <div class="result-card"><div class="rc-label">Класс</div><div class="rc-val" id="res-class">—</div></div>
+        <div class="result-card"><div class="rc-label">Вариант</div><div class="rc-val" id="res-variant">—</div></div>
+        <div class="result-card"><div class="rc-label">Тип попытки</div><div class="rc-val" id="res-attempt" style="font-size:13px">—</div></div>
+      </div>
+
+      <div class="send-status" id="send-status">Отправка результатов...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ ANTICHEAT OVERLAY ═══ -->
+<div id="cheat-overlay">
+  <div class="cheat-icon">🚫</div>
+  <div class="cheat-title">Тест завершён</div>
+  <div class="cheat-msg" id="cheat-msg">
+    Зафиксировано переключение вкладки или сворачивание окна.<br>
+    Тест завершён автоматически. Результат отправлен учителю.
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   GOOGLE SHEETS ENDPOINT
+   Замените URL на ваш Apps Script Deployment URL
+════════════════════════════════════════════════════════ */
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbxvs0-WbUYlriSrQVZXFoVoh8me1C2WCn2YsyI6Nd4X7EsFYnlrDJlxosnaM9iD5HYpWQ/exec";
+
+/* ════════════════════════════════════════════════════════
+   QUESTIONS DATABASE
+════════════════════════════════════════════════════════ */
+const DB = {
+  // ── 10 ТЕОРЕТИЧЕСКИХ (type:'choice') ──
+  theory: [
+    {
+      topic: "Сила Ампера",
+      q: "Сила Ампера — это сила, действующая на проводник с током в магнитном поле. Какая формула правильно выражает силу Ампера?",
+      choices: ["F = BIl sinα", "F = qvB cosα", "F = IL/B", "F = B²I/l"],
+      correct: 0
+    },
+    {
+      topic: "Правило буравчика",
+      q: "Правило буравчика (правого винта) применяют для определения:",
+      choices: [
+        "Направления тока в проводнике",
+        "Направления вектора магнитной индукции, создаваемого током",
+        "Значения магнитного потока",
+        "Направления силы Лоренца"
+      ],
+      correct: 1
+    },
+    {
+      topic: "Вектор магнитной индукции",
+      q: "Единица измерения магнитной индукции в системе СИ — это:",
+      choices: ["Ампер (А)", "Тесла (Тл)", "Вебер (Вб)", "Генри (Гн)"],
+      correct: 1
+    },
+    {
+      topic: "Сила Лоренца",
+      q: "Для нахождения направления силы Лоренца, действующей на положительный заряд, используется:",
+      choices: ["Правило буравчика", "Правило правой руки", "Правило левой руки", "Правило Ленца"],
+      correct: 2
+    },
+    {
+      topic: "Магнитные свойства вещества",
+      q: "Вещества, намагничивающиеся в направлении внешнего магнитного поля и имеющие магнитную проницаемость μ > 1, называются:",
+      choices: ["Диамагнетиками", "Ферромагнетиками", "Парамагнетиками", "Антиферромагнетиками"],
+      correct: 2
+    },
+    {
+      topic: "Температура Кюри",
+      q: "Температура Кюри — это температура, при которой:",
+      choices: [
+        "Магнит начинает притягивать металлы",
+        "Ферромагнетик теряет свои магнитные свойства и превращается в парамагнетик",
+        "Парамагнетик становится диамагнетиком",
+        "Скорость электронов в проводнике максимальна"
+      ],
+      correct: 1
+    },
+    {
+      topic: "Соленоид",
+      q: "Индуктивность соленоида определяется формулой L = μ₀μn²V, где n — число витков на единицу длины, V — объём. Как изменится индуктивность, если число витков на единицу длины удвоить?",
+      choices: ["Уменьшится в 2 раза", "Увеличится в 2 раза", "Увеличится в 4 раза", "Не изменится"],
+      correct: 2
+    },
+    {
+      topic: "Закон электромагнитной индукции",
+      q: "Закон электромагнитной индукции Фарадея утверждает, что ЭДС индукции равна:",
+      choices: [
+        "Произведению индуктивности на ток",
+        "Отношению магнитного потока ко времени",
+        "Скорости изменения магнитного потока, взятой со знаком минус",
+        "Произведению магнитной индукции на скорость"
+      ],
+      correct: 2
+    },
+    {
+      topic: "Самоиндукция",
+      q: "Явление самоиндукции заключается в том, что при изменении силы тока в катушке:",
+      choices: [
+        "В ней возникает ЭДС, противодействующая изменению тока",
+        "Увеличивается сопротивление катушки",
+        "В соседней катушке возникает ток",
+        "Выделяется тепло, пропорциональное квадрату тока"
+      ],
+      correct: 0
+    },
+    {
+      topic: "МРТ",
+      q: "МРТ (магнитно-резонансная томография) основана на явлении:",
+      choices: [
+        "Фотоэлектрического эффекта",
+        "Ядерного магнитного резонанса атомов водорода в сильном магнитном поле",
+        "Преломления рентгеновских лучей",
+        "Электромагнитной индукции"
+      ],
+      correct: 1
+    }
+  ],
+
+  // ── 15 РАСЧЁТНЫХ (type:'number') — 2 варианта ──
+  calc: {
+    1: [
+      {
+        topic: "Сила Ампера",
+        q: "Проводник длиной <span class='formula'>l = 0,5 м</span> с током <span class='formula'>I = 4 А</span> расположен перпендикулярно однородному магнитному полю с индукцией <span class='formula'>B = 2 Тл</span>. Чему равна сила Ампера (в ньютонах)?",
+        answer: 4,
+        unit: "Н"
+      },
+      {
+        topic: "Магнитный поток",
+        q: "Площадь контура <span class='formula'>S = 0,02 м²</span>, магнитная индукция <span class='formula'>B = 5 Тл</span>, угол между вектором B и нормалью к плоскости контура <span class='formula'>α = 0°</span>. Найдите магнитный поток (в Вб).",
+        answer: 0,
+        answerStr: "0.1",
+        unit: "Вб",
+        hint: "Введите число (можно с точкой)"
+      },
+      {
+        topic: "Сила Лоренца",
+        q: "Протон движется со скоростью <span class='formula'>v = 2×10⁶ м/с</span> перпендикулярно однородному магнитному полю с <span class='formula'>B = 0,5 Тл</span>. Заряд протона <span class='formula'>q = 1,6×10⁻¹⁹ Кл</span>. Сила Лоренца равна (×10⁻¹³ Н):",
+        answer: 16,
+        unit: "×10⁻¹³ Н"
+      },
+      {
+        topic: "Период обращения",
+        q: "Электрон движется по круговой орбите в магнитном поле <span class='formula'>B = 10⁻³ Тл</span>. Масса электрона <span class='formula'>m = 9,1×10⁻³¹ кг</span>, заряд <span class='formula'>q = 1,6×10⁻¹⁹ Кл</span>. Период обращения (в нс, округлите до целых):",
+        answer: 36,
+        unit: "нс"
+      },
+      {
+        topic: "ЭДС индукции",
+        q: "Магнитный поток сквозь контур изменяется равномерно от <span class='formula'>Φ₁ = 0,2 Вб</span> до <span class='formula'>Φ₂ = 0,8 Вб</span> за <span class='formula'>t = 0,3 с</span>. Найдите ЭДС индукции (в В, округлите до целых).",
+        answer: 2,
+        unit: "В"
+      },
+      {
+        topic: "Индуктивность",
+        q: "При изменении тока в катушке на <span class='formula'>ΔI = 5 А</span> за <span class='formula'>Δt = 0,1 с</span> возникает ЭДС самоиндукции <span class='formula'>ε = 10 В</span>. Найдите индуктивность катушки (в Гн).",
+        answer: 0,
+        answerStr: "0.2",
+        unit: "Гн",
+        hint: "Введите число (можно с точкой)"
+      },
+      {
+        topic: "Энергия магнитного поля",
+        q: "Индуктивность катушки <span class='formula'>L = 0,4 Гн</span>, ток <span class='formula'>I = 10 А</span>. Найдите энергию магнитного поля катушки (в Дж).",
+        answer: 20,
+        unit: "Дж"
+      },
+      {
+        topic: "Соленоид",
+        q: "Соленоид длиной <span class='formula'>l = 0,5 м</span> содержит <span class='formula'>N = 1000</span> витков. Число витков на единицу длины равно (в м⁻¹):",
+        answer: 2000,
+        unit: "м⁻¹"
+      },
+      {
+        topic: "Сила Ампера (угол)",
+        q: "На проводник длиной <span class='formula'>l = 0,2 м</span> с током <span class='formula'>I = 5 А</span> в поле <span class='formula'>B = 0,4 Тл</span> действует сила Ампера <span class='formula'>F = 0,2 Н</span>. Синус угла между I и B равен:",
+        answer: 1,
+        answerStr: "0.5",
+        unit: "(дробь)",
+        hint: "Введите число (можно с точкой)"
+      },
+      {
+        topic: "Работа при перемещении проводника",
+        q: "Проводник длиной <span class='formula'>l = 0,1 м</span> перемещается на расстояние <span class='formula'>d = 0,5 м</span> в поле <span class='formula'>B = 2 Тл</span> при токе <span class='formula'>I = 3 А</span> (B ⊥ l ⊥ d). Работа сил Ампера (в Дж):",
+        answer: 0,
+        answerStr: "0.3",
+        unit: "Дж",
+        hint: "Введите число (можно с точкой)"
+      },
+      {
+        topic: "Напряжённость поля прямого тока",
+        q: "Магнитная индукция на расстоянии <span class='formula'>r = 0,1 м</span> от длинного прямого проводника с током <span class='formula'>I = 5 А</span> равна (в мкТл, <span class='formula'>μ₀ = 4π×10⁻⁷</span>, округлите до целых):",
+        answer: 10,
+        unit: "мкТл"
+      },
+      {
+        topic: "Радиус кривизны траектории",
+        q: "Протон (масса <span class='formula'>m = 1,67×10⁻²⁷ кг</span>, заряд <span class='formula'>q = 1,6×10⁻¹⁹ Кл</span>) движется в поле <span class='formula'>B = 0,1 Тл</span> со скоростью <span class='formula'>v = 10⁶ м/с</span>. Радиус орбиты (в см, округлите до целых):",
+        answer: 10,
+        unit: "см"
+      },
+      {
+        topic: "Индуктивность соленоида",
+        q: "Соленоид: <span class='formula'>n = 10³ вит/м</span>, длина <span class='formula'>l = 0,5 м</span>, сечение <span class='formula'>S = 10⁻³ м²</span>, <span class='formula'>μ₀ = 4π×10⁻⁷</span>. Индуктивность (округлите до целых мкГн):",
+        answer: 628,
+        unit: "мкГн"
+      },
+      {
+        topic: "ЭДС вращающегося контура",
+        q: "Прямоугольный контур площадью <span class='formula'>S = 0,04 м²</span> вращается в поле <span class='formula'>B = 0,5 Тл</span> с угловой скоростью <span class='formula'>ω = 100 рад/с</span>. Максимальная ЭДС (в В):",
+        answer: 2,
+        unit: "В"
+      },
+      {
+        topic: "Изменение магнитного потока",
+        q: "Контур сопротивлением <span class='formula'>R = 5 Ом</span> пронизывается изменяющимся потоком, наводящим ток <span class='formula'>I = 0,6 А</span>. ЭДС индукции (в В):",
+        answer: 3,
+        unit: "В"
+      }
+    ],
+    2: [
+      {
+        topic: "Сила Ампера",
+        q: "Проводник длиной <span class='formula'>l = 0,4 м</span> с током <span class='formula'>I = 3 А</span> расположен перпендикулярно магнитному полю <span class='formula'>B = 0,5 Тл</span>. Сила Ампера (в Н):",
+        answer: 0,
+        answerStr: "0.6",
+        unit: "Н",
+        hint: "Введите число (можно с точкой)"
+      },
+      {
+        topic: "Магнитный поток",
+        q: "Площадь контура <span class='formula'>S = 0,1 м²</span>, <span class='formula'>B = 3 Тл</span>, угол <span class='formula'>α = 30°</span> (между B и нормалью). Магнитный поток (в Вб, округлите до целых):",
+        answer: 0,
+        answerStr: "0.26",
+        unit: "Вб",
+        hint: "Введите число (можно с точкой)"
+      },
+      {
+        topic: "Сила Лоренца",
+        q: "Альфа-частица (заряд <span class='formula'>q = 3,2×10⁻¹⁹ Кл</span>) движется со скоростью <span class='formula'>v = 3×10⁶ м/с</span> перпендикулярно полю <span class='formula'>B = 0,2 Тл</span>. Сила Лоренца (×10⁻¹³ Н):",
+        answer: 19,
+        unit: "×10⁻¹³ Н"
+      },
+      {
+        topic: "Период обращения",
+        q: "Протон (масса <span class='formula'>m = 1,67×10⁻²⁷ кг</span>, заряд <span class='formula'>q = 1,6×10⁻¹⁹ Кл</span>) вращается в поле <span class='formula'>B = 0,5 Тл</span>. Период обращения (в нс, округлите до целых):",
+        answer: 131,
+        unit: "нс"
+      },
+      {
+        topic: "ЭДС индукции",
+        q: "Магнитный поток изменяется от <span class='formula'>Φ₁ = 0,5 Вб</span> до <span class='formula'>Φ₂ = 0,05 Вб</span> за <span class='formula'>t = 0,05 с</span>. ЭДС индукции (в В):",
+        answer: 9,
+        unit: "В"
+      },
+      {
+        topic: "Индуктивность",
+        q: "ЭДС самоиндукции <span class='formula'>ε = 15 В</span> при изменении тока на <span class='formula'>ΔI = 3 А</span> за <span class='formula'>Δt = 0,05 с</span>. Индуктивность (в Гн):",
+        answer: 0,
+        answerStr: "0.25",
+        unit: "Гн",
+        hint: "Введите число (можно с точкой)"
+      },
+      {
+        topic: "Энергия магнитного поля",
+        q: "Катушка <span class='formula'>L = 2 Гн</span>, ток <span class='formula'>I = 4 А</span>. Энергия магнитного поля (в Дж):",
+        answer: 16,
+        unit: "Дж"
+      },
+      {
+        topic: "Соленоид",
+        q: "Соленоид: <span class='formula'>N = 500 витков</span>, длина <span class='formula'>l = 0,25 м</span>. Число витков на единицу длины (в м⁻¹):",
+        answer: 2000,
+        unit: "м⁻¹"
+      },
+      {
+        topic: "Сила Ампера (угол 30°)",
+        q: "Проводник <span class='formula'>l = 0,5 м</span>, ток <span class='formula'>I = 6 А</span>, <span class='formula'>B = 0,4 Тл</span>, угол между I и B равен <span class='formula'>30°</span>. Сила Ампера (в Н):",
+        answer: 0,
+        answerStr: "0.6",
+        unit: "Н",
+        hint: "Введите число (можно с точкой)"
+      },
+      {
+        topic: "Работа при движении проводника",
+        q: "Проводник <span class='formula'>l = 0,2 м</span>, ток <span class='formula'>I = 2 А</span>, смещение <span class='formula'>d = 1 м</span>, <span class='formula'>B = 0,5 Тл</span>, всё взаимно перпендикулярно. Работа (в Дж):",
+        answer: 0,
+        answerStr: "0.2",
+        unit: "Дж",
+        hint: "Введите число (можно с точкой)"
+      },
+      {
+        topic: "Напряжённость поля прямого тока",
+        q: "Длинный прямой ток <span class='formula'>I = 10 А</span>, расстояние <span class='formula'>r = 0,2 м</span>. Магнитная индукция (в мкТл, округлите до целых):",
+        answer: 10,
+        unit: "мкТл"
+      },
+      {
+        topic: "Радиус орбиты",
+        q: "Электрон (масса <span class='formula'>m = 9,1×10⁻³¹ кг</span>, заряд <span class='formula'>q = 1,6×10⁻¹⁹ Кл</span>) движется в поле <span class='formula'>B = 0,05 Тл</span> со скоростью <span class='formula'>v = 5×10⁶ м/с</span>. Радиус (в мм, округлите до целых):",
+        answer: 568,
+        unit: "мм"
+      },
+      {
+        topic: "Индуктивность соленоида",
+        q: "Соленоид: <span class='formula'>n = 2000 вит/м</span>, <span class='formula'>l = 0,25 м</span>, <span class='formula'>S = 5×10⁻⁴ м²</span>. Индуктивность (в мГн, округлите до целых):",
+        answer: 1,
+        unit: "мГн"
+      },
+      {
+        topic: "ЭДС вращающегося контура",
+        q: "Контур площадью <span class='formula'>S = 0,1 м²</span> вращается в поле <span class='formula'>B = 0,2 Тл</span> с <span class='formula'>ω = 50 рад/с</span>. Максимальная ЭДС (в В):",
+        answer: 1,
+        unit: "В"
+      },
+      {
+        topic: "ЭДС через ток и сопротивление",
+        q: "В контуре сопротивлением <span class='formula'>R = 8 Ом</span> индукционный ток <span class='formula'>I = 1,25 А</span>. ЭДС индукции (в В):",
+        answer: 10,
+        unit: "В"
+      }
+    ]
+  },
+
+  // ── 3 «ОБЪЯСНИТЕ» (type:'explain') — одинаковы для обоих вариантов ──
+  explain: [
+    {
+      topic: "Правило Ленца",
+      q: "Объясните правило Ленца. Как оно связано с законом сохранения энергии? Приведите пример.",
+      keywords: ["индукционный ток", "препятствует", "изменение", "магнитный поток", "закон сохранения", "энергия"],
+      keyBlocks: [
+        ["индукционный ток", "противодействует", "препятствует"],
+        ["изменение потока", "изменению магнитного потока", "потоку"],
+        ["закон сохранения энергии", "сохранение энергии"]
+      ]
+    },
+    {
+      topic: "Искусственные магниты",
+      q: "Объясните, как создаются искусственные магниты. Какие материалы используются и почему они сохраняют намагниченность?",
+      keywords: ["ферромагнетик", "домен", "намагничивание", "остаточная намагниченность", "твёрдые сплавы", "сталь"],
+      keyBlocks: [
+        ["ферромагнетик", "железо", "сталь", "сплав"],
+        ["домен", "доменная структура", "магнитный домен"],
+        ["намагничивание", "намагничиваются", "намагничен"]
+      ]
+    },
+    {
+      topic: "Электромагнитные приборы",
+      q: "Объясните принцип действия электромагнитных приборов (на примере электромагнитного реле или гальванометра). Где они применяются?",
+      keywords: ["электромагнит", "ток", "сила", "якорь", "отклонение", "катушка", "магнитное поле"],
+      keyBlocks: [
+        ["электромагнит", "катушка", "соленоид"],
+        ["ток", "электрический ток"],
+        ["сила", "притяжение", "отклонение", "момент"]
+      ]
+    }
+  ],
+
+  // ── 2 ГРАФИЧЕСКИХ (type:'graph') — одинаковы ──
+  graph: [
+    {
+      topic: "График зависимости ЭДС от времени",
+      q: "График представляет собой синусоидальная зависимость ЭДС от времени: ε(t) = ε₀ sin(ωt). Ось X — время t (с), ось Y — ЭДС ε (В). Максимальное значение ε₀ = 100 В, период T = 0,02 с. Опишите данный график: что показывают оси, каков физический смысл ε₀ и T, как изменяется ЭДС в первом периоде.",
+      keywords: ["амплитуда", "период", "синусоида", "ноль", "максимум", "минимум", "частота"],
+      keyBlocks: [
+        ["амплитуда", "максимальное значение", "ε₀"],
+        ["период", "T"],
+        ["синусоида", "синусоидальный", "изменяется", "колебания"]
+      ]
+    },
+    {
+      topic: "График намагничивания",
+      q: "График представляет собой кривую намагничивания ферромагнетика: зависимость магнитной индукции B от напряжённости H. Кривая начинается в нуле, резко растёт, затем выходит на насыщение (горизонтальная часть). Опишите характерные участки этого графика и объясните физический смысл насыщения.",
+      keywords: ["насыщение", "домен", "нелинейная", "начальный участок", "перегиб", "ферромагнетик", "индукция"],
+      keyBlocks: [
+        ["насыщение", "насытился", "все домены"],
+        ["нелинейная", "нелинейность", "нелинейный"],
+        ["домен", "доменная", "ориентация доменов"]
+      ]
+    }
+  ]
+};
+
+/* ════════════════════════════════════════════════════════
+   BUILD QUESTION LIST
+════════════════════════════════════════════════════════ */
+let questions = [];
+
+function buildQuestions(variant) {
+  questions = [];
+
+  // 10 теоретических (одинаковы для обоих вариантов)
+  DB.theory.forEach(q => questions.push({ ...q, type: 'choice' }));
+
+  // 15 расчётных (по варианту)
+  DB.calc[variant].forEach(q => questions.push({ ...q, type: 'number' }));
+
+  // 3 объясните
+  DB.explain.forEach(q => questions.push({ ...q, type: 'explain' }));
+
+  // 2 графических
+  DB.graph.forEach(q => questions.push({ ...q, type: 'graph' }));
+}
+
+/* ════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════ */
+const STATE = {
+  name: '', klass: '', variant: 1,
+  qIndex: 0,
+  answers: [],      // { q, userAnswer, correct, score }
+  totalScore: 0,
+  timerLeft: 90,
+  timerInterval: null,
+  finished: false,
+  cheatTriggered: false,
+  isFirstAttempt: true
+};
+
+/* ════════════════════════════════════════════════════════
+   REGISTRATION SCREEN
+════════════════════════════════════════════════════════ */
+let selectedVariant = null;
+
+function pickVariant(el) {
+  document.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedVariant = parseInt(el.dataset.v);
+  checkRegForm();
+}
+
+function checkRegForm() {
+  const name = document.getElementById('inp-name').value.trim();
+  const klass = document.getElementById('inp-class').value;
+  const btn = document.getElementById('btn-to-disclaimer');
+  btn.disabled = !(name.length >= 2 && klass && selectedVariant);
+  if (!btn.disabled) btn.classList.add('active-glow');
+  else btn.classList.remove('active-glow');
+}
+
+document.getElementById('inp-name').addEventListener('input', checkRegForm);
+document.getElementById('inp-class').addEventListener('change', checkRegForm);
+
+function goDisclaimer() {
+  STATE.name = document.getElementById('inp-name').value.trim();
+  STATE.klass = document.getElementById('inp-class').value;
+  STATE.variant = selectedVariant;
+  showScreen('screen-disclaimer');
+}
+
+function checkAgree() {
+  const agreed = document.getElementById('chk-agree').checked;
+  const btn = document.getElementById('btn-start');
+  btn.disabled = !agreed;
+  if (agreed) btn.classList.add('active-glow');
+  else btn.classList.remove('active-glow');
+}
+
+/* ════════════════════════════════════════════════════════
+   START QUIZ
+════════════════════════════════════════════════════════ */
+function startQuiz() {
+  buildQuestions(STATE.variant);
+  STATE.qIndex = 0;
+  STATE.answers = [];
+  STATE.totalScore = 0;
+  STATE.finished = false;
+
+  buildDots();
+  showScreen('screen-quiz');
+  setupAnticheat();
+  renderQuestion();
+}
+
+function buildDots() {
+  const wrap = document.getElementById('overall-dots');
+  wrap.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.id = 'dot-' + i;
+    wrap.appendChild(d);
+  });
+}
+
+/* ════════════════════════════════════════════════════════
+   RENDER QUESTION
+════════════════════════════════════════════════════════ */
+function renderQuestion() {
+  if (STATE.qIndex >= questions.length) { endQuiz(false); return; }
+
+  const q = questions[STATE.qIndex];
+  const idx = STATE.qIndex;
+
+  // update dots
+  for (let i = 0; i < questions.length; i++) {
+    const d = document.getElementById('dot-' + i);
+    if (!d) continue;
+    d.className = 'dot' + (i < idx ? ' answered' : i === idx ? ' current' : '');
+  }
+
+  document.getElementById('q-num').textContent = idx + 1;
+
+  // badge
+  const badges = { choice:'Теоретический', number:'Расчётная задача', explain:'Объяснение', graph:'График' };
+  document.getElementById('q-badge').textContent = `${badges[q.type]} · ${q.topic}`;
+  document.getElementById('q-text').innerHTML = q.q;
+
+  // body
+  const body = document.getElementById('q-body');
+  body.innerHTML = '';
+
+  if (q.type === 'choice') {
+    const div = document.createElement('div');
+    div.className = 'choices';
+    const letters = ['А','Б','В','Г'];
+    q.choices.forEach((c, i) => {
+      const btn = document.createElement('div');
+      btn.className = 'choice';
+      btn.innerHTML = `<span class="choice-letter">${letters[i]}</span><span>${c}</span>`;
+      btn.onclick = () => selectChoice(i, btn);
+      div.appendChild(btn);
+    });
+    body.appendChild(div);
+
+  } else if (q.type === 'number') {
+    const wrap = document.createElement('div');
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'input-answer';
+    inp.placeholder = q.unit ? `Введите число (${q.unit})` : 'Введите целое число';
+    inp.inputmode = 'decimal';
+    inp.id = 'num-input';
+    inp.addEventListener('input', () => {
+      const val = inp.value.trim();
+      enableNext(val.length > 0);
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !document.getElementById('btn-next').disabled) nextQuestion();
+    });
+    const hint = document.createElement('div');
+    hint.className = 'input-hint';
+    hint.textContent = q.hint || 'Введите числовой ответ (без единиц измерения)';
+    wrap.appendChild(inp);
+    wrap.appendChild(hint);
+    body.appendChild(wrap);
+    setTimeout(() => inp.focus(), 100);
+
+  } else {
+    // explain or graph
+    const wrap = document.createElement('div');
+    const ta = document.createElement('textarea');
+    ta.className = 'input-answer';
+    ta.placeholder = 'Напишите развёрнутый ответ...';
+    ta.id = 'text-input';
+    ta.addEventListener('input', () => enableNext(ta.value.trim().length > 15));
+    wrap.appendChild(ta);
+    const hint = document.createElement('div');
+    hint.className = 'input-hint';
+    hint.textContent = 'Развёрнутый ответ — не менее 2-3 предложений';
+    wrap.appendChild(hint);
+    body.appendChild(wrap);
+    setTimeout(() => ta.focus(), 100);
+  }
+
+  enableNext(false);
+  startTimer();
+}
+
+let currentChoiceIndex = null;
+function selectChoice(i, btnEl) {
+  document.querySelectorAll('.choice').forEach(b => b.classList.remove('selected'));
+  btnEl.classList.add('selected');
+  currentChoiceIndex = i;
+  enableNext(true);
+}
+
+function enableNext(on) {
+  const btn = document.getElementById('btn-next');
+  btn.disabled = !on;
+  if (on) btn.classList.add('active-glow');
+  else btn.classList.remove('active-glow');
+}
+
+/* ════════════════════════════════════════════════════════
+   TIMER
+════════════════════════════════════════════════════════ */
+function startTimer() {
+  clearInterval(STATE.timerInterval);
+  STATE.timerLeft = 90;
+  updateTimerUI();
+  STATE.timerInterval = setInterval(() => {
+    STATE.timerLeft--;
+    updateTimerUI();
+    if (STATE.timerLeft <= 0) {
+      clearInterval(STATE.timerInterval);
+      autoAdvance();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const t = STATE.timerLeft;
+  const m = Math.floor(t / 60);
+  const s = t % 60;
+  const disp = document.getElementById('timer-display');
+  const bar = document.getElementById('timer-bar');
+  disp.textContent = `${m}:${String(s).padStart(2,'0')}`;
+
+  const pct = (t / 90) * 100;
+  bar.style.width = pct + '%';
+
+  disp.className = 'timer-display';
+  bar.className = 'progress-bar-fill';
+  if (t <= 30) {
+    disp.classList.add('danger');
+    bar.classList.add('danger');
+  } else if (t <= 60) {
+    disp.classList.add('warn');
+    bar.classList.add('warn');
+  }
+}
+
+function autoAdvance() {
+  collectAnswer(true);
+  STATE.qIndex++;
+  currentChoiceIndex = null;
+  if (STATE.qIndex >= questions.length) { endQuiz(false); return; }
+  renderQuestion();
+}
+
+/* ════════════════════════════════════════════════════════
+   NEXT QUESTION
+════════════════════════════════════════════════════════ */
+function nextQuestion() {
+  clearInterval(STATE.timerInterval);
+  collectAnswer(false);
+  STATE.qIndex++;
+  currentChoiceIndex = null;
+  if (STATE.qIndex >= questions.length) { endQuiz(false); return; }
+  renderQuestion();
+}
+
+function collectAnswer(timedOut) {
+  const q = questions[STATE.qIndex];
+  let userAnswer = '';
+  let score = 0;
+
+  if (q.type === 'choice') {
+    if (timedOut || currentChoiceIndex === null) {
+      userAnswer = '—';
+    } else {
+      userAnswer = q.choices[currentChoiceIndex];
+      score = (currentChoiceIndex === q.correct) ? 1 : 0;
+    }
+
+  } else if (q.type === 'number') {
+    const inp = document.getElementById('num-input');
+    userAnswer = inp ? inp.value.trim() : '—';
+    if (!timedOut && userAnswer) {
+      const correct = q.answerStr || String(q.answer);
+      const userNum = parseFloat(userAnswer.replace(',','.'));
+      const correctNum = parseFloat(correct);
+      if (!isNaN(userNum) && Math.abs(userNum - correctNum) < 0.01) score = 1;
+    }
+
+  } else {
+    const ta = document.getElementById('text-input');
+    userAnswer = ta ? ta.value.trim() : '';
+    if (!timedOut && userAnswer.length > 10) {
+      score = gradeText(userAnswer, q.keyBlocks);
+    }
+  }
+
+  STATE.totalScore += score;
+  STATE.answers.push({
+    qIndex: STATE.qIndex + 1,
+    topic: q.topic,
+    type: q.type,
+    question: q.q.replace(/<[^>]+>/g,''),
+    userAnswer,
+    score,
+    timedOut
+  });
+}
+
+/* ════════════════════════════════════════════════════════
+   GRADE TEXT ANSWER (keyword matching)
+════════════════════════════════════════════════════════ */
+function gradeText(text, keyBlocks) {
+  if (!keyBlocks) return 0;
+  const t = text.toLowerCase();
+  let matched = 0;
+  keyBlocks.forEach(block => {
+    const hit = block.some(kw => t.includes(kw.toLowerCase()));
+    if (hit) matched++;
+  });
+  // partial: ≥2 из 3 → 1 балл
+  return matched >= Math.ceil(keyBlocks.length * 0.66) ? 1 : 0;
+}
+
+/* ════════════════════════════════════════════════════════
+   END QUIZ
+════════════════════════════════════════════════════════ */
+function endQuiz(cheated) {
+  STATE.finished = true;
+  clearInterval(STATE.timerInterval);
+
+  const score = STATE.totalScore;
+  const total = 30;
+  const pct = Math.round(score / total * 100);
+
+  const gradeMap = pct >= 85 ? '5 (Отлично)' : pct >= 70 ? '4 (Хорошо)' : pct >= 55 ? '3 (Удовл.)' : '2 (Неудовл.)';
+
+  const attemptType = cheated ? '⚠ Прервана (нарушение)' : 'Завершена';
+
+  document.getElementById('res-score').innerHTML = `${score}<sub>/${total}</sub>`;
+  document.getElementById('res-grade').textContent = `${pct}% — ${gradeMap}`;
+  document.getElementById('res-name').textContent = STATE.name;
+  document.getElementById('res-class').textContent = STATE.klass;
+  document.getElementById('res-variant').textContent = 'Вариант ' + STATE.variant;
+  document.getElementById('res-attempt').textContent = attemptType;
+
+  if (cheated) {
+    document.getElementById('res-score').innerHTML = `0<sub>/${total}</sub>`;
+    document.getElementById('res-grade').textContent = '0% — Прерван';
+    STATE.totalScore = 0;
+    STATE.answers.forEach(a => a.score = 0);
+  }
+
+  showScreen('screen-result');
+  sendToSheets(cheated);
+}
+
+/* ════════════════════════════════════════════════════════
+   SEND TO GOOGLE SHEETS
+════════════════════════════════════════════════════════ */
+async function sendToSheets(cheated) {
+  const statusEl = document.getElementById('send-status');
+  statusEl.textContent = '⏳ Отправка результатов...';
+  statusEl.className = 'send-status';
+
+  const payload = {
+    name: STATE.name,
+    klass: STATE.klass,
+    variant: STATE.variant,
+    score: cheated ? 0 : STATE.totalScore,
+    total: 30,
+    percent: cheated ? 0 : Math.round(STATE.totalScore / 30 * 100),
+    attemptType: cheated ? 'Нарушение' : 'Обычная',
+    timestamp: new Date().toLocaleString('ru-RU', {timeZone:'Asia/Almaty'}),
+    answers: JSON.stringify(STATE.answers)
+  };
+
+  try {
+    const resp = await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    statusEl.textContent = '✅ Результаты успешно отправлены учителю';
+    statusEl.className = 'send-status ok';
+  } catch (e) {
+    statusEl.textContent = '❌ Ошибка отправки. Сообщите учителю: ' + STATE.name + ' · ' + STATE.totalScore + '/30';
+    statusEl.className = 'send-status err';
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   ANTICHEATING
+════════════════════════════════════════════════════════ */
+function setupAnticheat() {
+  document.addEventListener('visibilitychange', handleVisibility);
+  window.addEventListener('blur', handleBlur);
+}
+
+function handleVisibility() {
+  if (document.hidden && !STATE.finished && !STATE.cheatTriggered) triggerCheat();
+}
+function handleBlur() {
+  if (!STATE.finished && !STATE.cheatTriggered) triggerCheat();
+}
+
+function triggerCheat() {
+  STATE.cheatTriggered = true;
+  STATE.finished = true;
+  clearInterval(STATE.timerInterval);
+
+  document.getElementById('cheat-overlay').classList.add('show');
+
+  setTimeout(() => {
+    endQuiz(true);
+    document.getElementById('cheat-overlay').classList.remove('show');
+  }, 3000);
+}
+
+/* ════════════════════════════════════════════════════════
+   SCREEN UTIL
+════════════════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
